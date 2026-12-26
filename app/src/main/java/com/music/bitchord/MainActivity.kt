@@ -1,5 +1,7 @@
 package com.music.bitchord
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.rounded.MoreVert
 import android.Manifest
 import android.content.Context
@@ -825,6 +827,8 @@ private fun BitChordApp(
     // The same two, over the device's own playlists — for a track that is a
     // file on it, and for "New playlist" on Local Music's Playlists tab.
     var offlinePlaylistTarget by remember { mutableStateOf<Song?>(null) }
+    // Playlist di HP untuk lagu online saat belum login.
+    var localAddTarget by remember { mutableStateOf<Song?>(null) }
     var creatingOfflinePlaylist by remember { mutableStateOf(false) }
     var showSpotifyImportDialog by remember { mutableStateOf(false) }
     // Which album or playlist the collection menu is open on, or null when it
@@ -4902,6 +4906,8 @@ private fun BitChordApp(
                     songActions = null
                     if (song.localUri != null && (song.videoId.startsWith("content://") || song.videoId.startsWith("file://"))) {
                         offlinePlaylistTarget = song
+                    } else if (!signedIn) {
+                        localAddTarget = song
                     } else {
                         viewModel.loadPlaylists()
                         playlistTarget = song
@@ -5493,6 +5499,42 @@ private fun BitChordApp(
         // The sheet above over the offline player's own playlists, for a track
         // that is a file on this device. Nothing here waits on a network, so
         // there is no loading state and the outcome is known on the tap.
+        localAddTarget?.let { song ->
+            val store = com.music.bitchord.data.spotify.LocalPlaylistStore
+            val lists by store.playlists.collectAsStateWithLifecycle()
+            var name by remember { mutableStateOf("") }
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { localAddTarget = null },
+                title = { Text("Tambahkan ke playlist") },
+                text = {
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                        lists.forEach { playlist ->
+                            TextButton(onClick = {
+                                store.addSong(playlist.browseId, song)
+                                localAddTarget = null
+                            }) { Text(playlist.title) }
+                        }
+                        androidx.compose.material3.OutlinedTextField(
+                            value = name,
+                            onValueChange = { name = it },
+                            label = { Text("Nama playlist baru") },
+                            singleLine = true,
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(
+                        enabled = name.isNotBlank(),
+                        onClick = {
+                            store.savePlaylist(name.trim(), listOf(song))
+                            localAddTarget = null
+                        },
+                    ) { Text("Buat") }
+                },
+                dismissButton = { TextButton(onClick = { localAddTarget = null }) { Text("Batal") } },
+            )
+        }
+
         if (offlinePlaylistTarget != null || creatingOfflinePlaylist) {
             val target = offlinePlaylistTarget
             val dismiss = {

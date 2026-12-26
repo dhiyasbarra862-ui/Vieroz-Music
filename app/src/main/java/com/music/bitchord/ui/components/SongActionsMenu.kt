@@ -312,9 +312,9 @@ fun SongActionsMenu(
         // playlist's answer there, not YouTube's, and neither needs an account.
         // Remove stands without an account too: a playlist imported onto
         // this device is the user's to edit while signed out.
-        if (canRate || onRemoveFromPlaylist != null) {
+        if (canRate || !signedIn || onRemoveFromPlaylist != null) {
             if (startsGroup()) IosMenuSeparator()
-            if (canRate) {
+            if (canRate || !signedIn) {
                 ActionRow(
                     icon = SfIcons.AddToPlaylist,
                     label = stringResource(R.string.add_to_playlist),

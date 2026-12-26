@@ -511,6 +511,8 @@ object AppSettings {
     /** What Karaoke is doing, for the button; written by the playback service. */
     val karaokeStatus = MutableStateFlow(com.music.bitchord.ui.player.KaraokeStatus.Off)
     val themeMode = MutableStateFlow(ThemeMode.DARK)
+    /** Warna tema ARGB; 0 = bawaan. */
+    val accentColor = MutableStateFlow(0L)
     val appFont = MutableStateFlow(AppFont.DEFAULT)
 
     /** Keep playing similar music once the queue runs out. */
@@ -1305,6 +1307,7 @@ object AppSettings {
             bass = prefs.getFloat(KEY_KARAOKE_BASS, 1f).coerceIn(0f, 1f),
             other = prefs.getFloat(KEY_KARAOKE_OTHER, 1f).coerceIn(0f, 1f),
         )
+        accentColor.value = prefs.getLong("accent_color", 0L)
         themeMode.value = runCatching {
             ThemeMode.valueOf(prefs.getString(KEY_THEME, null) ?: "DARK")
         }.getOrDefault(ThemeMode.DARK)
@@ -1856,6 +1859,11 @@ object AppSettings {
     fun setLockScreenKeepAwake(value: Boolean) {
         lockScreenKeepAwake.value = value
         prefs.edit().putBoolean(KEY_LOCK_SCREEN_KEEP_AWAKE, value).apply()
+    }
+
+    fun setAccentColor(value: Long) {
+        accentColor.value = value
+        prefs.edit().putLong("accent_color", value).apply()
     }
 
     fun setThemeMode(value: ThemeMode) {

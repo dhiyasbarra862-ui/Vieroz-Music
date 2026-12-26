@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.screens
 
+import androidx.compose.foundation.border
 import com.music.bitchord.ui.icons.BitChordIcons
 import com.music.bitchord.ui.icons.SfIcons
 import com.music.bitchord.wear.WatchInstaller
@@ -1306,6 +1307,28 @@ fun SettingsScreen(
                     onSelect = { AppSettings.setThemeMode(ThemeMode.entries[it]) },
                     modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
                 )
+            }
+            row("Warna tema", "color", "pink", "biru", "hijau") {
+                val accent by AppSettings.accentColor.collectAsStateWithLifecycle()
+                SettingsRow(icon = Icons.Rounded.Brightness4, title = "Warna tema")
+                Row(
+                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp),
+                ) {
+                    listOf(0L, 0xFFFF4F93L, 0xFF0A84FFL, 0xFF30B65AL, 0xFFE0202EL).forEach { value ->
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .background(if (value == 0L) Color.Gray else Color(value), CircleShape)
+                                .border(
+                                    if (accent == value) 3.dp else 0.dp,
+                                    if (accent == value) MaterialTheme.colorScheme.onBackground else Color.Transparent,
+                                    CircleShape,
+                                )
+                                .clickable { AppSettings.setAccentColor(value) },
+                        )
+                    }
+                }
             }
             val fontTitle = stringResource(R.string.font)
             row(fontTitle, "typeface", "sf pro", "legacy") {

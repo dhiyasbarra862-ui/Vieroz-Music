@@ -1,5 +1,7 @@
 package com.music.bitchord.ui.theme
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -170,8 +172,14 @@ fun BitChordTheme(
     content: @Composable () -> Unit,
 ) {
     val isPersian = LocalConfiguration.current.locales.get(0)?.language == "fa"
+    val accent by com.music.bitchord.data.settings.AppSettings.accentColor.collectAsState()
+    val base = if (darkTheme) DarkColors else LightColors
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = if (accent == 0L) base else base.copy(
+            primary = Color(accent),
+            onPrimary = Color.White,
+            secondary = Color(accent),
+        ),
         typography = when {
             isPersian -> VazirmatnTypography
             font == AppFont.LEGACY -> LegacyTypography
