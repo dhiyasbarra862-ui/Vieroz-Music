@@ -1,5 +1,6 @@
 package com.music.bitchord
 
+import androidx.compose.material.icons.rounded.MoreVert
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -596,7 +597,7 @@ private fun BitChordApp(
     val hazeState = remember { HazeState() }
     // Recording the backdrop layer costs a draw pass, so it only runs when a
     // liquid-glass surface (the nav bar or artwork-page back button) can sample it.
-    val glassActive = LocalLiquidGlassEnabled.current && isGlassSupported()
+    val glassActive = LocalLiquidGlassEnabled.current && com.music.bitchord.ui.components.isGlassAllowed()
     // "Reduce dynamic blur" keeps the glass bar's *shape* — the folding
     // now-playing-and-tabs component is a layout, not an effect, and dropping
     // back to the two stacked bars would be answering a question about material
@@ -4483,6 +4484,16 @@ private fun BitChordApp(
                                     },
                                     onSwipeProfile = { forward -> viewModel.stepProfile(forward) },
                                 )
+                                // Tombol pengaturan di kanan foto profil.
+                                if (!isReleaseDetail && route != AppRoute.Settings) {
+                                    IconButton(onClick = { navigator.push(AppRoute.Settings) }) {
+                                        Icon(
+                                            Icons.Rounded.MoreVert,
+                                            contentDescription = "Pengaturan",
+                                            tint = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                    }
+                                }
                             }
                         },
                     )

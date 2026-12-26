@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.screens
 
+import androidx.compose.ui.text.font.FontWeight
 import com.music.bitchord.ui.components.trackArtSize
 import com.music.bitchord.ui.components.contextClick
 import com.music.bitchord.ui.AppUi
@@ -725,83 +726,19 @@ private fun HomeTitle(
     val capY = logoHeight * CAP_ANCHOR_Y - capHeight * CAP_BRIM_Y
     val topPadding = if (onSantaCapTap != null) maxOf(8.dp, -capY + 4.dp) else 8.dp
     Column(modifier = modifier.padding(start = PAGE_GUTTER, end = PAGE_GUTTER, top = topPadding, bottom = 8.dp)) {
-        // The wordmark, and the year story's button right after it when there
-        // is a year to tell. Sized off the wordmark so the two keep their
-        // proportion under the system font scale.
+        // Judul besar ala aplikasi musik iOS.
         Row(
-            modifier = Modifier.padding(bottom = 14.dp),
+            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val scope = rememberCoroutineScope()
-            val haptics = LocalHapticFeedback.current
-            // A springy wobble on the cap's layer when it is tapped: only the
-            // layer's rotation changes, nothing is recomposed or redrawn.
-            val wobble = remember { Animatable(0f) }
-            val capTap: (() -> Unit)? = onSantaCapTap?.let { tap ->
-                {
-                    if (HapticsSettings.enabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                    tap()
-                    scope.launch {
-                        wobble.snapTo(0f)
-                        wobble.animateTo(0f, spring(dampingRatio = 0.28f, stiffness = 260f), initialVelocity = 420f)
-                    }
-                }
-            }
-            // Sized by the wordmark alone, so the cap, which is taller than
-            // the mark, overflows it without moving anything in the row.
-            Box(
-                modifier = Modifier
-                    .height(logoHeight)
-                    .aspectRatio(LOGO_ASPECT)
-                    .then(
-                        if (capTap != null) {
-                            Modifier.clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
-                                onClick = capTap,
-                            )
-                        } else {
-                            Modifier
-                        },
-                    ),
-            ) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_logo),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.fillMaxSize(),
-                )
-                if (capTap != null) {
-                    val label = stringResource(Res.string.santa_cap_play)
-                    SantaCap(
-                        Modifier
-                            .wrapContentSize(Alignment.TopStart, unbounded = true)
-                            .offset(capX, capY)
-                            .size(capWidth, capHeight)
-                            .graphicsLayer {
-                                rotationZ = CAP_TILT + wobble.value
-                                transformOrigin = TransformOrigin(CAP_BRIM_X, CAP_BRIM_Y)
-                            }
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
-                                onClickLabel = label,
-                                onClick = capTap,
-                            ),
-                    )
-                }
-            }
-            if (replayYear != null) {
-                Spacer(Modifier.width(14.dp))
-                ReplayYearButton(replayYear, height = logoHeight * 0.68f)
-            }
+            Text(
+                text = "Beranda",
+                style = style.copy(fontSize = 34.sp, lineHeight = 41.sp, fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.weight(1f),
+            )
+            if (replayYear != null) ReplayYearButton(replayYear, height = logoHeight * 0.68f)
         }
-        // "Listen now" is hidden for now; the wordmark above stays.
-        // Text(
-        //     text = title,
-        //     style = style,
-        //     color = MaterialTheme.colorScheme.onBackground,
-        // )
     }
 }
 

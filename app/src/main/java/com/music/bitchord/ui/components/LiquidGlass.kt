@@ -59,6 +59,9 @@ internal val LocalGlassExport = compositionLocalOf<LayerBackdrop?> { null }
  */
 fun isGlassSupported(sdkInt: Int = Build.VERSION.SDK_INT): Boolean = sdkInt >= Build.VERSION_CODES.S
 
+/** Android 8+ boleh memakai gaya kaca; blur asli tetap hanya Android 12+. */
+fun isGlassAllowed(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+
 /** Apple-matched defaults (Echo's GlassEffectConfig()), fixed rather than user sliders. */
 private const val VIBRANCY = 1f
 private const val BLUR_RADIUS_DP = 8f
@@ -217,7 +220,11 @@ fun Modifier.liquidGlass(
     /** Drawn over the glass in place of the theme's default tint, when set. */
     surfaceTint: Color? = null,
 ): Modifier {
-    if (!isGlassSupported()) return this
+    if (!isGlassSupported()) {
+        // Tanpa blur: lapisan tembus pandang dengan garis tepi, ringan di HP lama.
+        val tint = surfaceTint ?: MaterialTheme.colorScheme.surface.copy(alpha = 0.86f)
+        return background(tint, shape).border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, shape)
+    }
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     if (reduceDynamicBlur) {
         return background(MaterialTheme.colorScheme.surface, shape)
