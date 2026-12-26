@@ -223,7 +223,12 @@ fun Modifier.liquidGlass(
     if (!isGlassSupported()) {
         // Tanpa blur: lapisan tembus pandang dengan garis tepi, ringan di HP lama.
         val tint = surfaceTint ?: MaterialTheme.colorScheme.surface.copy(alpha = 0.86f)
-        return background(tint, shape).border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, shape)
+        val white = androidx.compose.ui.graphics.Color.White
+        return background(tint.copy(alpha = 0.76f), shape)
+            .background(androidx.compose.ui.graphics.Brush.verticalGradient(
+                0f to white.copy(alpha = 0.16f), 0.45f to white.copy(alpha = 0.03f), 1f to white.copy(alpha = 0.08f)), shape)
+            .border(GLASS_EDGE_WIDTH, androidx.compose.ui.graphics.Brush.linearGradient(
+                listOf(white.copy(alpha = 0.55f), white.copy(alpha = 0.06f), white.copy(alpha = 0.30f))), shape)
     }
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     if (reduceDynamicBlur) {
